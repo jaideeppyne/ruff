@@ -72,7 +72,7 @@ impl<'db> SemanticModel<'db> {
     }
 }
 
-/// The value providers for a name load.
+/// The direct value providers for a name load.
 pub struct NameLoadResolution<'db> {
     providers: ValueProviders<'db>,
     crosses_scope_declaration: bool,
@@ -128,7 +128,12 @@ impl<'db> NameLoadResolution<'db> {
     }
 }
 
-/// The definitions that may provide a value.
+/// The direct value providers for one load or an exported module global.
+///
+/// This does not recursively follow the providers' own inputs. Consumers can therefore use these
+/// definitions as edges between a load and the bindings that may supply it without also selecting
+/// sibling loads. If [`Self::has_unrepresented_provider`] is true, a source-based consumer should
+/// use a broader fallback rather than treating [`Self::definitions`] as complete.
 pub struct ValueProviders<'db> {
     definitions: SmallVec<[Definition<'db>; 2]>,
     has_unrepresented_provider: bool,
@@ -137,7 +142,7 @@ pub struct ValueProviders<'db> {
 }
 
 impl<'db> ValueProviders<'db> {
-    /// Returns the source definitions that may provide the value.
+    /// Returns the source definitions that directly provide the value.
     pub fn definitions(&self) -> impl ExactSizeIterator<Item = Definition<'db>> + '_ {
         self.definitions.iter().copied()
     }
